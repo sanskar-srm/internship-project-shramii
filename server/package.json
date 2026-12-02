@@ -1,0 +1,27 @@
+{
+  "name": "shramii-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --experimental-sqlite --experimental-strip-types --env-file-if-exists=.env src/index.ts",
+    "seed": "node --experimental-sqlite --experimental-strip-types --env-file-if-exists=.env src/seed.ts",
+    "test": "node --experimental-sqlite --experimental-strip-types --test tests/*.test.ts",
+    "test:inprocess": "node --experimental-sqlite --experimental-strip-types --test tests/core.test.ts tests/routes.test.ts tests/tracking.test.ts",
+    "measure": "node --experimental-sqlite --experimental-strip-types scripts/measure.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/ws": "^8.18.1",
+    "@types/node": "^22.15.0",
+    "typescript": "~5.9.2"
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "method": "Execute production shouldSend on 30 synthetic stationary GPS samples at logical t=0,4,...116 seconds. Counts are function-accepted sends; no real-time delay, socket, device or battery claim.",
+  "environment": "win32, Node v22.17.0",
+  "samples": 30,
+  "before": 30,
+  "after": 1,
+  "reductionPercent": 96.66666666666667,
+  "trace": [
+    {
+      "latitude": 28.613895,
+      "longitude": 77.209
+    },
+    {
+      "latitude": 28.6139,
+      "longitude": 77.209005
+    },
+    {
+      "latitude": 28.613905000000003,
+      "longitude": 77.209
+    },
+    {
+      "latitude": 28.613895,
+      "longitude": 77.209005
+    },
+    {
+      "latitude": 28.6139,
+      "longitude": 77.209
+    },
+    {
+      "latitude": 28.613905000000003,
+      "longitude": 77.209005
+    },
+    {
+      "latitude": 28.613895,
+      "longitude": 77.209
+    },
+    {
+      "latitude": 28.6139,
+      "longitude": 77.209005
+    },
+    {
+      "latitude": 28.613905000000003,
+      "longitude": 77.209
+    },
+    {
+      "latitude": 28.613895,
+      "longitude": 77.209005
+    },
+    {
+      "latitude": 28.6139,
+      "longitude": 77.209
+    },
+    {
+      "latitude": 28.613905000000003,
+      "longitude": 77.209005
+    },
+    {
+      "latitude": 28.613895,
+      "longitude": 77.209
+    },
+    {
+      "latitude": 28.6139,
+      "longitude": 77.209005
+    },
+    {
+      "latitude": 28.613905000000003,
+      "longitude": 77.209
+    },
+    {
+      "latitude": 28.613895,
+      "longitude": 77.209005
+    },
+    {
+      "latitude": 28.6139,
+      "longitude": 77.209
+    },
+    {
+      "latitude": 28.613905000000003,
+      "longitude": 77.209005
+    },
+    {
+      "latitude": 28.613895,
+      "longitude": 77.209
+    },
+    {
+      "latitude": 28.6139,
+      "longitude": 77.209005
+    },
+    {
+      "latitude": 28.613905000000003,
+      "longitude": 77.209
+    },
+    {
+      "latitude": 28.613895,
+      "longitude": 77.209005
+    },
+    {
+      "latitude": 28.6139,
+      "longitude": 77.209
+    },
+    {
+      "latitude": 28.613905000000003,
+      "longitude": 77.209005
+    },
+    {
+      "latitude": 28.613895,
+      "longitude": 77.209
+    },
+    {
+      "latitude": 28.6139,
+      "longitude": 77.209005
+    },
+    {
+      "latitude": 28.613905000000003,
+      "longitude": 77.209
+    },
+    {
+      "latitude": 28.613895,
+      "longitude": 77.209005
+    },
+    {
+      "latitude": 28.6139,
+      "longitude": 77.209
+    },
+    {
+      "latitude": 28.613905000000003,
+      "longitude": 77.209005
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+
+> shramii-server@1.0.0 test:inprocess
+> node --experimental-sqlite --experimental-strip-types --test tests/core.test.ts tests/routes.test.ts tests/tracking.test.ts
+
+TAP version 13
+# (node:11012) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:11012) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (node:11012) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Projects/AppDev/Internship-Project/shramii/mobile/src/tracking/distance.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to C:\\Projects\\AppDev\\Internship-Project\\shramii\\mobile\\package.json.
+# Subtest: salted passwords verify and reject wrong passwords
+ok 1 - salted passwords verify and reject wrong passwords
+  ---
+  duration_ms: 228.6001
+  type: 'test'
+  ...
+# Subtest: JWT validates signature, expiry and subject
+ok 2 - JWT validates signature, expiry and subject
+  ---
+  duration_ms: 0.9038
+  type: 'test'
+  ...
+# Subtest: ownership and role checks do not grant access to other customers or agents
+ok 3 - ownership and role checks do not grant access to other customers or agents
+  ---
+  duration_ms: 0.1417
+  type: 'test'
+  ...
+# Subtest: IDs and emails reject malformed input
+ok 4 - IDs and emails reject malformed input
+  ---
+  duration_ms: 0.404
+  type: 'test'
+  ...
+# Subtest: SQLite persists orders, enforces foreign keys and valid statuses
+ok 5 - SQLite persists orders, enforces foreign keys and valid statuses
+  ---
+  duration_ms: 54.2482
+  type: 'test'
+  ...
+# Subtest: location threshold keeps first point, suppresses jitter and accepts actual movement
+ok 6 - location threshold keeps first point, suppresses jitter and accepts actual movement
+  ---
+  duration_ms: 0.2734
+  type: 'test'
+  ...
+# (node:11200) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:11200) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# Subtest: Express/SQLite login, signup validation and customer-only signup
+ok 7 - Express/SQLite login, signup validation and customer-only signup
+  ---
+  duration_ms: 178.4339
+  type: 'test'
+  ...
+# Subtest: Express/SQLite role, ownership, payment and full status chain
+ok 8 - Express/SQLite role, ownership, payment and full status chain
+  ---
+  duration_ms: 17.2233
+  type: 'test'
+  ...
+# (node:22568) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:22568) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# Subtest: tracking authentication rejects foreign customers, unassigned agents and expired JWTs
+ok 9 - tracking authentication rejects foreign customers, unassigned agents and expired JWTs
+  ---
+  duration_ms: 1.9394
+  type: 'test'
+  ...
+# Subtest: authorized agent broadcasts GPS, persists latest point and stops after delivery
+ok 10 - authorized agent broadcasts GPS, persists latest point and stops after delivery
+  ---
+  duration_ms: 1.4753
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 831.1759

@@ -1,0 +1,13 @@
+{
+  "name": "shramii",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "setup": "node scripts/setup-local.mjs",
+    "server": "npm --prefix server start",
+    "mobile": "npm --prefix mobile start",
+    "test": "npm --prefix server test && npm --prefix mobile test -- --runInBand",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix mobile run typecheck",
+    "docs": "python scripts/build_guide.py"
+  }
+}
