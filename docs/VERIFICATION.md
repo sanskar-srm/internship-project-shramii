@@ -1,5 +1,13 @@
 # Verification and remaining prerequisites
 
+## Follow-up: explicit demo checkout
+
+Local DEMO_PAYMENTS=true enables simulated payments with a dedicated SQLite receipt; examples default to false. Payment and confirmation pages collect no financial details. Backend tests verify disabled mode, role/ownership denial, declined payment leaving CREATED, repeatable receipts, and the full demo PAID -> ASSIGNED -> DELIVERED chain. Both TypeScript checks pass. Real provider test checkout remains unverified and is not replaced as a submission requirement by this simulation.
+
+## Follow-up: ws 8.x startup fix
+
+The installed ws 8.23.1 ESM default export does not expose the legacy Server constructor. The application now imports the named WebSocketServer export. After this fix, `npm start` reached `Shramii API listening on port 3000` and `npm run typecheck` passed. Rerunning `npm test` produced 10 passing in-process tests and eight failing TCP tests in this restricted environment. Earlier results below describe the initial build environment.
+
 Date: 2 December 2026. Environment: Windows PowerShell; Node 22.17.0; npm 10.9.2; Python 3.14.4.
 
 ## Passed

@@ -11,6 +11,17 @@ import { RoleGuard } from "../src/auth/RoleGuard";
 import { OrderListView } from "../src/components/OrderList";
 import { useSession } from "../src/auth/SessionProvider";
 import type { Order } from "../src/types";
+import { DeliveryProgress } from '../src/components/DeliveryProgress';
+test('delivery progress distinguishes waiting, assigned, on the way and delivered', () => {
+  const {rerender} = render(<DeliveryProgress order={{status:'PAID'}}/>);
+  expect(screen.getByRole('progressbar').props.accessibilityValue.now).toBe(0);
+  rerender(<DeliveryProgress order={{status:'ASSIGNED'}}/>);
+  expect(screen.getByRole('progressbar').props.accessibilityValue.text).toBe('Agent assigned');
+  rerender(<DeliveryProgress order={{status:'ASSIGNED',onWayAt:'2026-12-02 12:00:00'}}/>);
+  expect(screen.getByRole('progressbar').props.accessibilityValue.text).toBe('Agent is on the way');
+  rerender(<DeliveryProgress order={{status:'DELIVERED'}}/>);
+  expect(screen.getByRole('progressbar').props.accessibilityValue.now).toBe(3);
+});
 jest.mock("../src/auth/SessionProvider", () => ({ useSession: jest.fn() }));
 const mockSession = jest.mocked(useSession);
 const authenticate = jest.fn();
@@ -29,7 +40,7 @@ beforeEach(() => {
 test("rendered login validates fields before sending a request", async () => {
   render(<AuthForm />);
   fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
-  expect(screen.getByRole("alert")).toHaveTextContent("Enter a valid email");
+  expect(screen.getByRole("alert")).toHaveTextContent(/Enter a valid email/);
   expect(authenticate).not.toHaveBeenCalled();
   fireEvent.changeText(screen.getByLabelText("Email"), "customer@example.com");
   fireEvent.changeText(screen.getByLabelText("Password"), "test-password");
@@ -38,6 +49,23 @@ test("rendered login validates fields before sending a request", async () => {
     expect(authenticate).toHaveBeenCalledWith(
       "login",
       expect.objectContaining({ email: "customer@example.com" }),
+    ),
+  );
+});
+test("login sections send the selected role and keep signup for customers", async () => {
+  render(<AuthForm />);
+  expect(
+    screen.getByRole("tab", { name: "Customer", selected: true }),
+  ).toBeTruthy();
+  fireEvent.press(screen.getByRole("tab", { name: "Agent" }));
+  expect(screen.queryByText("New here? Create an account")).toBeNull();
+  fireEvent.changeText(screen.getByLabelText("Email"), "agent@gmail.com");
+  fireEvent.changeText(screen.getByLabelText("Password"), "12345678");
+  fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
+  await waitFor(() =>
+    expect(authenticate).toHaveBeenCalledWith(
+      "login",
+      expect.objectContaining({ role: "AGENT" }),
     ),
   );
 });

@@ -13,8 +13,14 @@ export function openDatabase(path: string) {
       status TEXT NOT NULL DEFAULT 'CREATED' CHECK(status IN ('CREATED','PAID','ASSIGNED','DELIVERED')),
       createdAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, paymentIntent TEXT UNIQUE,
       latitude REAL, longitude REAL, locationAt INTEGER);
+    CREATE TABLE IF NOT EXISTS demo_payments (
+      orderId INTEGER PRIMARY KEY REFERENCES orders(id), reference TEXT UNIQUE NOT NULL,
+      createdAt TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
     CREATE INDEX IF NOT EXISTS orders_customer ON orders(customerId,id);
     CREATE INDEX IF NOT EXISTS orders_agent ON orders(agentId,status,id);`);
+  const columns = db.prepare("PRAGMA table_info(orders)").all();
+  if (!columns.some((column) => column.name === "onWayAt"))
+    db.exec("ALTER TABLE orders ADD COLUMN onWayAt TEXT");
   return db;
 }
 export type DB = ReturnType<typeof openDatabase>;

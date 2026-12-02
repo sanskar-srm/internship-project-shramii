@@ -58,6 +58,9 @@ def table(headers, rows, widths):
     story.append(Spacer(1, 10))
 
 FILE_NOTES = {
+    'mobile/src/components/DeliveryProgress.tsx': 'DeliveryProgress renders three delivery milestones plus an accessible progress bar. Before assignment it shows waiting, ASSIGNED activates Agent assigned, persisted onWayAt activates Agent is on the way, and DELIVERED completes the bar. The assigned agent explicitly posts /orders/:id/on-the-way; the server broadcasts that saved timestamp to customers. SQLite migration adds the timestamp without changing the required CREATED/PAID/ASSIGNED/DELIVERED states or deleting existing orders.',
+    'mobile/app/(customer)/orders/checkout.tsx': 'CheckoutPage fetches the owned order and server payment mode. In explicitly enabled demo mode it offers simulated UPI/Card, complete, decline and cancel actions without collecting payment details. Success posts to the protected demo endpoint; failures stay visible for retry. Stripe mode uses the preserved native test checkout instead.',
+    'mobile/app/(customer)/orders/confirmation.tsx': 'ConfirmationPage retrieves the actual demo receipt from the owning customer API rather than trusting a success URL parameter. It shows the recorded DEMO reference, or cancelled/not-confirmed state with retry and order navigation. No money is charged.',
     'mobile/app/_layout.tsx': 'The root layout creates the session provider, dark status bar and root Stack. A valid pk_test_ key adds StripeProvider and StripeCallback; no live publishable key is accepted. There is no App.tsx or application-owned NavigationContainer.',
     'mobile/app/index.tsx': 'The entry route runs through RoleGuard. An authenticated account goes to its role home; an unauthenticated account sees login.',
     'mobile/app/stripe-redirect.tsx': 'A deep-link landing route after Stripe authentication. The root callback consumes Stripe URLs; this route sends the user to their role home. Reopen the order and use Check payment result after an interrupted checkout.',
@@ -164,6 +167,7 @@ p('Prepared 2 December 2026. This guide describes the implementation and observe
 p('Candidate action: study the code, run the remaining checks, and rewrite the concept answers in your own words. Do not present AI-authored code or simulated measurement as independently verified work.', 'SmallGuide')
 story.append(PageBreak())
 heading('1 / Read this first')
+p('CURRENT PAYMENT MODE: The local server explicitly enables DEMO_PAYMENTS=true. A separate checkout and confirmation page simulate payment without a provider account or money transfer. The protected endpoint records a distinct demo receipt and allows the remaining order flow. This is not a verified Razorpay/Stripe test payment and that mandatory PDF criterion remains unmet. Set DEMO_PAYMENTS=false to use the preserved Stripe test integration. Some initial-build verification notes below are historical.')
 p('This is a deliberately small Track D delivery app: a customer creates and pays for a parcel, an admin chooses an agent, the agent shares foreground GPS and marks the order delivered. Customer and agent use separate guarded tab groups. The mock backend is explicitly permitted by Track D; no Spring Boot service is necessary for this track.')
 p('The guide contains implementation explanations followed by every first-party TypeScript, TSX, JavaScript, Python and essential configuration file in full, with source line numbers. Third-party packages, generated platform projects, environment secrets, databases and local test passwords are excluded. The source listing is a snapshot: rerun the generator after changing code.')
 table(['Part', 'What to study'], [
@@ -224,7 +228,7 @@ table(['Check', 'Observed'], [
     ('Optimization', 'Production filter executed: 30 synthetic stationary samples -> 1 accepted send vs 30 baseline; reduction=(30-1)/30*100=96.67%. Raw samples in docs/measurement.json.'),
     ('Registry/dependencies', 'ENOTFOUND registry.npmjs.org. Local server package copies enabled in-process checks; fresh install/lockfiles remain required.'),
     ('Network tests', 'Real TCP tests failed with EACCES connecting to 127.0.0.1. They are not passing.'),
-    ('Mobile tests/typechecks/Doctor', 'Blocked by missing dependencies; server typecheck missing @types/ws. Mobile tests are implemented but not executed successfully.'),
+    ('Mobile tests/typechecks/Doctor', 'Initial mobile checks were blocked by missing dependencies. The server TypeScript check now passes after dependency installation and the ws 8.x import fix; startup reached port 3000. Mobile checks still require separate verification.'),
     ('Android / real payment', 'ADB daemon could not start. No device build, map/GPS or real Stripe test payment was verified. Test keys not supplied.'),
     ('Git / demo / publication', 'Git metadata write denied at index.lock. No commits or public repository, recording or email submission was created.'),
 ], [46 * mm, 126 * mm])

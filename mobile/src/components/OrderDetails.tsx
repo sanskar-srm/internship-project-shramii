@@ -7,6 +7,7 @@ import type { Order } from "../types";
 import { Button, Feedback, styles } from "./ui";
 import { LiveMap } from "./LiveMap";
 import { PaymentButton } from "./PaymentButton";
+import { DeliveryProgress } from "./DeliveryProgress";
 export function OrderDetails({ agent = false }: { agent?: boolean }) {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { api } = useSession();
@@ -57,6 +58,20 @@ export function OrderDetails({ agent = false }: { agent?: boolean }) {
       setBusy(false);
     }
   }
+  async function startDelivery() {
+    setBusy(true);
+    setError("");
+    try {
+      setOrder(await api<Order>(`/orders/${id}/on-the-way`, {}));
+      setSharing(true);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not start delivery. Retry.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
   if (loading) return <Feedback loading />;
   if (!order)
     return (
@@ -77,6 +92,7 @@ export function OrderDetails({ agent = false }: { agent?: boolean }) {
       {!!error && (
         <Feedback message={error} action={() => setRevision((n) => n + 1)} />
       )}
+      <DeliveryProgress order={order} />
       {order.status === "PAID" && (
         <Text style={styles.subtitle}>
           Payment confirmed. Waiting for an admin to assign your agent.
@@ -113,6 +129,15 @@ export function OrderDetails({ agent = false }: { agent?: boolean }) {
       )}
       {agent && order.status === "ASSIGNED" && (
         <>
+          {!order.onWayAt && (
+            <Button
+              title={busy ? "Saving..." : "I am on the way"}
+              disabled={busy}
+              onPress={() => {
+                void startDelivery();
+              }}
+            />
+          )}
           <Button
             title={
               sharing ? "Pause location sharing" : "Start location sharing"

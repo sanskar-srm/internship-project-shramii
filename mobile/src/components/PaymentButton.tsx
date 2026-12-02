@@ -4,7 +4,8 @@ import { useStripe } from "@stripe/stripe-react-native";
 import { useSession } from "../auth/SessionProvider";
 import { Button, styles } from "./ui";
 import type { Order } from "../types";
-function Checkout({
+import { router } from "expo-router";
+export function StripeCheckout({
   order,
   onOrder,
 }: {
@@ -93,12 +94,15 @@ export function PaymentButton(props: {
   order: Order;
   onOrder: (order: Order) => void;
 }) {
-  if (!process.env.EXPO_PUBLIC_STRIPE_PUBLISHABLE_KEY?.startsWith("pk_test_"))
-    return (
-      <Text style={styles.error}>
-        Checkout requires a Stripe test publishable key and a development build.
-        Add the key to mobile/.env, then restart.
-      </Text>
-    );
-  return <Checkout {...props} />;
+  return (
+    <Button
+      title="Continue to payment"
+      onPress={() =>
+        router.push({
+          pathname: "/(customer)/orders/checkout",
+          params: { id: props.order.id },
+        })
+      }
+    />
+  );
 }

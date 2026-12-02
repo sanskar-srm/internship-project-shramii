@@ -1,8 +1,16 @@
 import React, { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, Text } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Text,
+  View,
+  Pressable,
+} from "react-native";
 import { Link } from "expo-router";
 import { useSession } from "../auth/SessionProvider";
-import { Button, Field, styles } from "./ui";
+import { Button, Field, styles, colors } from "./ui";
+import type { Role } from "../types";
 export function AuthForm({ signup = false }: { signup?: boolean }) {
   const { authenticate } = useSession();
   const [name, setName] = useState("");
@@ -10,6 +18,7 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [role, setRole] = useState<Role>("CUSTOMER");
   async function submit() {
     if (
       (signup && name.trim().length < 2) ||
@@ -28,6 +37,7 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
         name: name.trim(),
         email: email.trim(),
         password,
+        ...(!signup ? { role } : {}),
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign in failed. Retry.");
@@ -54,8 +64,62 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
         <Text style={styles.subtitle}>
           {signup
             ? "Place an order and follow your delivery."
-            : "Sign in to manage your deliveries."}
+            : role === "CUSTOMER"
+              ? "Place orders and track your deliveries."
+              : role === "ADMIN"
+                ? "Manage orders and assign delivery agents."
+                : "View assignments and share your delivery location."}
         </Text>
+        {!signup && (
+          <View
+            accessibilityRole="tablist"
+            style={{
+              flexDirection: "row",
+              backgroundColor: "#E7EFFA",
+              borderRadius: 12,
+              padding: 4,
+              gap: 4,
+            }}
+          >
+            {(
+              [
+                ["CUSTOMER", "Customer"],
+                ["ADMIN", "Admin"],
+                ["AGENT", "Agent"],
+              ] as const
+            ).map(([value, label]) => (
+              <Pressable
+                key={value}
+                accessibilityRole="tab"
+                accessibilityState={{
+                  selected: role === value,
+                  disabled: busy,
+                }}
+                disabled={busy}
+                onPress={() => {
+                  setRole(value);
+                  setError("");
+                }}
+                style={{
+                  flex: 1,
+                  paddingVertical: 13,
+                  alignItems: "center",
+                  borderRadius: 9,
+                  backgroundColor: role === value ? "white" : "transparent",
+                }}
+              >
+                <Text
+                  style={{
+                    fontWeight: "600",
+                    color: role === value ? colors.primary : colors.muted,
+                  }}
+                >
+                  {label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
         {signup && (
           <Field
             label="Name"
@@ -97,14 +161,16 @@ export function AuthForm({ signup = false }: { signup?: boolean }) {
             void submit();
           }}
         />
-        <Link
-          href={signup ? "/(auth)/login" : "/(auth)/signup"}
-          style={{ padding: 14, textAlign: "center" }}
-        >
-          {signup
-            ? "Already registered? Sign in"
-            : "New here? Create an account"}
-        </Link>
+        {(signup || role === "CUSTOMER") && (
+          <Link
+            href={signup ? "/(auth)/login" : "/(auth)/signup"}
+            style={{ padding: 14, textAlign: "center" }}
+          >
+            {signup
+              ? "Already registered? Sign in"
+              : "New here? Create an account"}
+          </Link>
+        )}
       </ScrollView>
     </KeyboardAvoidingView>
   );

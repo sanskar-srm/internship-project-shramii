@@ -40,12 +40,17 @@ const payments: Payments = {
   },
   retrieve: async () => intent,
 };
-const instance = createApp(db, secret, payments);
+const instance = createApp(db, secret, payments, { demoPayments: true });
 after(() => {
   instance.closeSockets();
   db.close();
 });
-async function inject(path: string, id?: number, body?: unknown) {
+async function inject(
+  path: string,
+  id?: number,
+  body?: unknown,
+  handler = instance.app,
+) {
   const chunks: Buffer[] = [];
   const socket = new Duplex({
     read() {},
@@ -67,7 +72,7 @@ async function inject(path: string, id?: number, body?: unknown) {
   const res = new ServerResponse(req);
   res.assignSocket(socket as never);
   const finished = once(res, "finish");
-  instance.app(req, res);
+  handler(req, res);
   if (serialized) req.push(serialized);
   req.push(null);
   await finished;
@@ -78,7 +83,86 @@ async function inject(path: string, id?: number, body?: unknown) {
     data: JSON.parse(payload) as Record<string, unknown>,
   };
 }
+test("demo payment is opt-in, owned, repeatable and preserves decline/cancel state", async () => {
+  const created = await inject("/orders", 3, {
+    item: "Demo parcel",
+    address: "Campus road",
+  });
+  const path = `/orders/${created.data.id}`;
+  const disabled = createApp(db, secret, payments);
+  assert.equal(
+    (
+      await inject(
+        `${path}/demo-payment`,
+        3,
+        { outcome: "success" },
+        disabled.app,
+      )
+    ).status,
+    403,
+  );
+  assert.equal(
+    (await inject(`${path}/demo-payment`, 4, { outcome: "success" })).status,
+    403,
+  );
+  assert.equal(
+    (await inject(`${path}/demo-payment`, 1, { outcome: "success" })).status,
+    403,
+  );
+  assert.equal(
+    (await inject(`${path}/demo-payment`, 3, { outcome: "failure" })).status,
+    409,
+  );
+  assert.equal((await inject(path, 3)).data.status, "CREATED");
+  assert.equal((await inject(`${path}/demo-payment`, 3)).data, null);
+  assert.equal(
+    (await inject(`${path}/demo-payment`, 3, { outcome: "success" })).status,
+    200,
+  );
+  const receipt = await inject(`${path}/demo-payment`, 3, {
+    outcome: "success",
+  });
+  assert.equal(receipt.data.reference, `DEMO-${created.data.id}`);
+  assert.equal((await inject(path, 3)).data.status, "PAID");
+  assert.equal((await inject(`${path}/assign`, 1, { agentId: 2 })).status, 200);
+  assert.equal(
+    (await inject(`${path}/demo-payment`, 3, { outcome: "success" })).data
+      .reference,
+    receipt.data.reference,
+  );
+  assert.equal((await inject(path, 3)).data.status, "ASSIGNED");
+  assert.equal((await inject(`${path}/on-the-way`, 3, {})).status, 403);
+  assert.equal((await inject(`${path}/on-the-way`, 1, {})).status, 403);
+  const started = await inject(`${path}/on-the-way`, 2, {});
+  assert.ok(started.data.onWayAt);
+  assert.equal((await inject(`${path}/on-the-way`, 2, {})).data.onWayAt, started.data.onWayAt);
+  assert.equal(
+    (await inject(`${path}/deliver`, 2, {})).data.status,
+    "DELIVERED",
+  );
+  assert.equal((await inject(`${path}/on-the-way`, 2, {})).status, 409);
+});
 test("Express/SQLite login, signup validation and customer-only signup", async () => {
+  assert.equal(
+    (
+      await inject("/auth/login", undefined, {
+        email: "admin@test.local",
+        password: "test-password",
+        role: "AGENT",
+      })
+    ).status,
+    403,
+  );
+  assert.equal(
+    (
+      await inject("/auth/login", undefined, {
+        email: "admin@test.local",
+        password: "test-password",
+        role: "ADMIN",
+      })
+    ).status,
+    200,
+  );
   assert.equal(
     (
       await inject("/auth/login", undefined, {

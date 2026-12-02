@@ -6,6 +6,11 @@ export default function OrdersLayout() {
       <Stack.Screen name="index" options={{ title: "My orders" }} />
       <Stack.Screen name="new" options={{ title: "New order" }} />
       <Stack.Screen name="[id]" options={{ title: "Order details" }} />
+      <Stack.Screen name="checkout" options={{ title: "Payment" }} />
+      <Stack.Screen
+        name="confirmation"
+        options={{ title: "Confirmation", headerBackVisible: false }}
+      />
     </Stack>
   );
 }

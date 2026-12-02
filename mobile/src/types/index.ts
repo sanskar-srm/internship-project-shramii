@@ -26,4 +26,5 @@ export interface Order {
   latitude: number | null;
   longitude: number | null;
   locationAt: number | null;
+  onWayAt?: string | null;
 }

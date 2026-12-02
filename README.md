@@ -2,6 +2,14 @@
 
 A small Android delivery app built with Expo React Native, TypeScript and Expo Router tabs. Express and SQLite provide the mock backend permitted by Track D. This is a source implementation with partial local verification, **not a verified Android submission yet**.
 
+## Current demo payment mode
+
+Order details include delivery progress: Agent assigned, Agent is on the way, Delivered. The assigned agent taps **I am on the way** to persist the departure milestone and start foreground location sharing. Customers receive the change live through their order subscription. The timestamp survives restarts; existing databases are migrated without clearing orders.
+
+Local server/.env has `DEMO_PAYMENTS=true`. Restart the server and reload the app. Customer order details open a Payment page with simulated UPI/Card choices, complete/decline/cancel actions, and a separate confirmation page. No card or bank details are collected and no money moves. Success is recorded in a dedicated SQLite demo_payments table and moves the owning customer's CREATED order to PAID, enabling admin assignment and agent delivery. Repeated confirmation is idempotent. Existing Stripe intents cannot be paid through this demo endpoint; create a new order instead.
+
+Set `DEMO_PAYMENTS=false` to restore real Stripe test checkout. The committed example defaults to false; opting into demo mode is explicit. The original Stripe integration remains available. **This simulation does not satisfy the PDF requirement for an actual Razorpay/Stripe test payment.** Device testing, a real test checkout, a demo video and submission still require completion. Historical initial-build notes below predate this demo mode and subsequent dependency installation.
+
 ## Start locally
 
 Prerequisites: Node 22.13+ (tested CLI: 22.17.0), npm, Android Studio/SDK, a working emulator or USB-debugging Android device, and network access to npm. For checkout, use your own Stripe **test** keys. Android development builds also need a Google Maps Android SDK key restricted to `com.shramii.assignment` and your signing certificate.
@@ -98,7 +106,7 @@ npm run android
 | Source syntax                  | Supplemental TypeScript parser check passed for 52 TS/TSX files. It does not check types, native modules or runtime behavior.                                                                                                                                                                                                     |
 | Real TCP suite (`server test`) | Eight TCP tests failed on `connect EACCES 127.0.0.1`; local connections are restricted. This is not a passing network integration result. In-process tests pass separately.                                                                                                                                                       |
 | Dependencies                   | npm registry lookup failed `getaddrinfo ENOTFOUND registry.npmjs.org`. Available server dependencies were copied from existing local installations solely for verification: Express 5.3.0 and ws 7.5.14. Requested manifest is Express 5.x / ws 8.x; clean install and rerun remain required. No fabricated lockfile is supplied. |
-| Server TypeScript              | Attempted using a local TypeScript compiler; blocked by missing `@types/ws` and resulting inferred parameter errors. Install declared devDependencies and rerun.                                                                                                                                                                  |
+| Server TypeScript              | Passed after installing dependencies and correcting the ws 8.x ESM import. Server startup reached port 3000.                                                                                                                                                                                                                      |
 | Mobile Jest/RNTL               | Three tests implemented; execution blocked: `jest` is not installed and npm is unreachable. No mobile test pass is claimed.                                                                                                                                                                                                       |
 | Mobile TypeScript              | Attempted; Expo/React/native packages and `expo/tsconfig.base` unavailable. Not a successful typecheck.                                                                                                                                                                                                                           |
 | Expo Doctor                    | Cached CLI attempted; `npx expo config --json --full` exited 1 because mobile dependencies are unavailable.                                                                                                                                                                                                                       |
@@ -112,7 +120,14 @@ The assignment's definition of done is not yet satisfied: clean installation, mo
 
 ## AI usage
 
-Codex generated the application, tests, documentation, concept-answer draft and PDF generator. The code was reviewed and revised for server-side payment verification, explicit assignment, WebSocket order authorization, session expiry, GPS movement filtering and lifecycle cleanup. Local verification and its limits are recorded above. This is not a claim that the candidate wrote or independently reviewed every line. Before submission, run the remaining checks, review every file, and rewrite CONCEPTS.md in your own words. Do not submit an invented video link or claim Android/Stripe success without evidence.
+Codex was used across the frontend and backend, including:
+
+- Repetitive tasks and shared component scaffolding.
+- Frontend polish, layout, form states and navigation.
+- Complex, lengthy backend tasks: authentication, role/ownership checks, order transitions and tracking.
+- Test scaffolding, debugging, documentation and the code walkthrough PDF.
+
+The candidate must review the implementation, understand the code and rewrite the concept answers in their own words before submission. Verified checks and remaining limitations are documented below and in docs/VERIFICATION.md.
 
 ## Documentation and submission
 

@@ -1,7 +1,7 @@
 import express from "express";
 import type { NextFunction, Request, Response } from "express";
 import { createServer } from "node:http";
-import WebSocket from "ws";
+import WebSocket, { WebSocketServer } from "ws";
 import {
   checkPassword,
   hashPassword,
@@ -14,7 +14,12 @@ import { canRead, email, HttpError, positiveId, text } from "./validation.ts";
 import type { Order, Role, User } from "./types.ts";
 import type { Payments } from "./stripe.ts";
 
-export function createApp(db: DB, secret: string, payments: Payments) {
+export function createApp(
+  db: DB,
+  secret: string,
+  payments: Payments,
+  options: { demoPayments?: boolean } = {},
+) {
   if (secret.length < 32)
     throw new Error("JWT_SECRET must contain at least 32 characters");
   const app = express();
@@ -78,10 +83,69 @@ export function createApp(db: DB, secret: string, payments: Payments) {
     const password = text(req.body.password, "Password", 1, 128);
     if (!user || !checkPassword(password, user.password))
       throw new HttpError(401, "Incorrect email or password");
+    if (req.body.role !== undefined && req.body.role !== user.role)
+      throw new HttpError(
+        403,
+        "This account belongs to a different role. Choose the matching login section.",
+      );
     const safe = userById(db, user.id)!;
     res.json({ user: safe, token: issueToken(safe, secret) });
   });
   app.use(auth);
+  app.get("/payment-mode", (_req, res) => {
+    res.json({ mode: options.demoPayments ? "demo" : "stripe" });
+  });
+  app.get("/orders/:id/demo-payment", (req, res) => {
+    role(current(res), "CUSTOMER");
+    const order = accessible(req, res);
+    res.json(
+      db
+        .prepare(
+          "SELECT reference,createdAt FROM demo_payments WHERE orderId=?",
+        )
+        .get(order.id) ?? null,
+    );
+  });
+  app.post("/orders/:id/demo-payment", (req, res) => {
+    role(current(res), "CUSTOMER");
+    const order = accessible(req, res);
+    if (!options.demoPayments)
+      throw new HttpError(403, "Demo payments are disabled");
+    if (!["success", "failure"].includes(req.body.outcome))
+      throw new HttpError(400, "Choose a valid demo outcome");
+    const receipt = db
+      .prepare("SELECT reference,createdAt FROM demo_payments WHERE orderId=?")
+      .get(order.id);
+    if (receipt) {
+      res.json(receipt);
+      return;
+    }
+    if (order.status !== "CREATED" || order.paymentIntent)
+      throw new HttpError(409, "This order is not eligible for demo checkout");
+    if (req.body.outcome === "failure")
+      throw new HttpError(409, "Demo payment declined. No money was charged.");
+    db.exec("BEGIN");
+    try {
+      db.prepare(
+        "INSERT INTO demo_payments(orderId,reference) VALUES(?,?)",
+      ).run(order.id, `DEMO-${order.id}`);
+      db.prepare(
+        "UPDATE orders SET status='PAID' WHERE id=? AND status='CREATED'",
+      ).run(order.id);
+      db.exec("COMMIT");
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
+    broadcastOrder(order.id);
+    res.json(
+      db
+        .prepare(
+          "SELECT reference,createdAt FROM demo_payments WHERE orderId=?",
+        )
+        .get(order.id),
+    );
+  });
   app.get("/auth/me", (_req, res) => {
     res.json(current(res));
   });
@@ -155,6 +219,17 @@ export function createApp(db: DB, secret: string, payments: Payments) {
     broadcastOrder(order.id);
     res.json(orderById(db, order.id));
   });
+  app.post("/orders/:id/on-the-way", (req, res) => {
+    role(current(res), "AGENT");
+    const order = accessible(req, res);
+    if (order.status !== "ASSIGNED")
+      throw new HttpError(409, "Only an assigned delivery can be started");
+    db.prepare(
+      "UPDATE orders SET onWayAt=COALESCE(onWayAt,CURRENT_TIMESTAMP) WHERE id=?",
+    ).run(order.id);
+    broadcastOrder(order.id);
+    res.json(orderById(db, order.id));
+  });
   app.post("/orders/:id/payment", async (req, res) => {
     role(current(res), "CUSTOMER");
     const order = accessible(req, res);
@@ -217,7 +292,7 @@ export function createApp(db: DB, secret: string, payments: Payments) {
     },
   );
   const server = createServer(app);
-  const wss = new WebSocket.Server({ noServer: true, maxPayload: 1024 });
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 1024 });
   const sessions = new Map<
     WebSocket,
     { user: User; orderId: number; expires: ReturnType<typeof setTimeout> }
