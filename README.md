@@ -120,14 +120,14 @@ The assignment's definition of done is not yet satisfied: clean installation, mo
 
 ## AI usage
 
-Codex was used across the frontend and backend, including:
+Codex assisted with the following tasks:
 
 - Repetitive tasks and shared component scaffolding.
-- Frontend polish, layout, form states and navigation.
-- Complex, lengthy backend tasks: authentication, role/ownership checks, order transitions and tracking.
+- Frontend polish, layouts, form states and navigation.
+- Complex backend implementation, including authentication, access checks, order transitions and live tracking.
 - Test scaffolding, debugging, documentation and the code walkthrough PDF.
 
-The candidate must review the implementation, understand the code and rewrite the concept answers in their own words before submission. Verified checks and remaining limitations are documented below and in docs/VERIFICATION.md.
+Test results and remaining limitations are recorded in docs/VERIFICATION.md. Before submission, review the implementation and rewrite the concept answers in your own words.
 
 ## Documentation and submission
 
